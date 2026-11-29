@@ -204,7 +204,8 @@ ol.how{padding-left:20px;margin:8px 0;font-size:14px;line-height:1.8}
   <div class="field"><label for="c_msg">Message</label><textarea class="input" id="c_msg" name="message" required maxlength="800" placeholder="Describe the object, size, colour and quantity…"></textarea></div>
   <div class="field"><label for="c_photos">Photos (optional, up to 3)</label><input class="input" type="file" id="c_photos" accept="image/*" multiple><small>Sketches, reference pictures or the item you want copied.</small></div>
   <button class="btn primary block" id="c_send">Send message →</button>
- </form></div>
+  <div id="c_err" class="hide" role="alert" style="margin-top:10px;background:#fde8e8;color:#8a1c1c;border-radius:14px;padding:12px 14px;font-weight:700"></div>
+ </form><div id="c_done" class="hide" role="status" style="text-align:center;padding:10px 4px"><div style="font-size:56px;line-height:1">✅</div><h3 style="margin:10px 0 6px">Request sent!</h3><p id="c_doneTxt" class="muted" style="margin:0 0 14px"></p><button type="button" class="btn soft" data-act="newRequest">Send another request</button></div></div>
 </div></section>
 </main>
 
@@ -407,8 +408,8 @@ $('contactForm').addEventListener('submit',async e=>{e.preventDefault();const f=
  const files=[...($('c_photos').files||[])].slice(0,3);if(($('c_photos').files||[]).length>3)toast('Only the first 3 photos will be sent');
  const btn=$('c_send');btn.disabled=true;btn.textContent=files.length?'Uploading photos…':'Sending…';
  try{const photos=[];for(const [i,file] of files.entries()){const blob=await (await fetch(await readPhoto(file,1600))).blob();const path=`req/${Date.now()}-${i}.jpg`;const up=await sb.storage.from('requests').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;photos.push(path)}
-  const {error}=await sb.from('messages').insert({...f,photos});if(error)throw error;e.target.reset();toast('Message sent! We\'ll get back to you soon 💜')}
- catch(err){logErr('message',err);toast('Could not send. Please try again.')}finally{btn.disabled=false;btn.textContent='Send message →'}});
+  const {error}=await sb.from('messages').insert({...f,photos});if(error)throw error;e.target.reset();$('c_err').classList.add('hide');$('c_doneTxt').textContent=`Thanks ${f.name.trim()}! We got your message${photos.length?' and '+photos.length+' photo'+(photos.length>1?'s':''):''} and will reply to ${f.contact.trim()} soon.`;e.target.classList.add('hide');$('c_done').classList.remove('hide');$('c_done').scrollIntoView({behavior:'smooth',block:'center'});toast('Request sent ✅')}
+ catch(err){logErr('message',err);$('c_err').textContent='❌ Your request was NOT sent. Check your internet and try again.';$('c_err').classList.remove('hide');toast('Could not send. Please try again.')}finally{btn.disabled=false;btn.textContent='Send message →'}});
 
 
 function openLogin(){if(isAdmin)return openAdmin();$('loginModal').classList.add('open');$('loginMsg').textContent='';setTimeout(()=>$('pw').focus(),50)}
@@ -540,6 +541,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   case 'closeDonate':$('donateModal').classList.remove('open');break;
   case 'donAmt':$('donAmt').value=el.dataset.v;break;
   case 'donate':{const a=Math.round(+$('donAmt').value);if(!(a>=2&&a<=1000))return toast('Choose between AED 2 and 1000');if(!ZAPI){const z=ziinaUrl();if(!z)return toast('Donations are not set up yet');window.open(z,'_blank','noopener');break}el.disabled=true;el.textContent='Opening checkout…';try{const {data,error}=await sb.functions.invoke('ziina',{body:{action:'donate',amount:a}});if(error||!data?.redirect_url)throw error||new Error(data?.error||'no url');location.href=data.redirect_url}catch(err){logErr('donate',err);el.disabled=false;el.textContent='💜 Donate with Ziina';toast('Could not open checkout. Please try again.')}break}
+  case 'newRequest':$('c_done').classList.add('hide');$('contactForm').classList.remove('hide');break;
   case 'togglePaid':{const o=A.orders.find(x=>x.id===id);const {error}=await sb.from('orders').update({paid:!o.paid}).eq('id',id);toast(error?'Could not update':(!o.paid?'Payment approved, order confirmed ✅':'Approval removed'));await loadAdmin();renderAdmin();break}
   case 'copy':try{await navigator.clipboard.writeText(el.dataset.v);toast('Copied: '+el.dataset.v)}catch{toast(el.dataset.v)}break;
   case 'login':e.preventDefault();openLogin();break;case 'closeLogin':$('loginModal').classList.remove('open');break;
