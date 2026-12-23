@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#1d2140">
 <title>FORMA3D — 3D-printed objects with personality</title>
 <meta name="description" content="Thoughtfully designed 3D-printed pieces, made to order in Dubai.">
@@ -71,7 +72,7 @@ textarea.input{min-height:96px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .footer{background:#1b203b;color:#fff;padding:36px 0 calc(26px + env(safe-area-inset-bottom))}
 .footer p,.footer a{color:#babdd3;font-size:14px}.footer a{display:inline-block;margin-right:16px}
-.footer .studio{opacity:.55;font-size:12px}
+.cbox{display:grid;gap:8px;max-width:360px;margin-top:12px}.cbox.hide,.cbox .hide{display:none}.footer .cbox a:not(.hide){display:block;margin:0;padding:12px 14px;border-radius:12px;background:#282e4f;color:#fff}.cbox small{display:block;color:#babdd3;font-size:12px}.cbox b{font-size:16px;overflow-wrap:anywhere}.footer .studio{opacity:.55;font-size:12px}
 /* cart */
 .shade{position:fixed;inset:0;background:#10152a9c;z-index:60;display:none}.shade.open{display:block}
 .drawer{position:fixed;top:0;right:0;height:100%;height:100dvh;width:min(440px,100%);background:#fff;z-index:61;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
@@ -210,8 +211,10 @@ ol.how{padding-left:20px;margin:8px 0;font-size:14px;line-height:1.8}
 
 <footer class="footer"><div class="wrap">
  <div class="brand">FORMA<i>3D</i></div>
- <p>Objects with personality. Made layer by layer in Dubai, UAE.</p>
-  <p><a href="#shop">Shop</a><a href="#custom">Custom orders</a><a href="#track" data-act="openTrack">Track order</a><a href="#donate" data-act="openDonate">💜 Donate</a><a id="footWa" class="hide" target="_blank" rel="noopener">WhatsApp</a><a id="footMail" class="hide">Email</a></p>
+ <p>Objects with personality. Made in Dubai, UAE.</p>
+  <p><a href="#shop">Shop</a><a href="#custom">Custom orders</a><a href="#track" data-act="openTrack">Track order</a><a href="#donate" data-act="openDonate">💜 Donate</a></p>
+ <button class="btn primary" id="contactBtn" data-act="contact" aria-expanded="false" aria-controls="contactBox" style="margin-top:14px">💬 Contact us</button>
+ <div id="contactBox" class="cbox hide"><a id="footWa" class="hide" target="_blank" rel="noopener"><small>WhatsApp only, no calls</small><b id="footWaN"></b></a><a id="footMail" class="hide"><small>Email</small><b id="footMailN"></b></a></div>
  <p style="font-size:12px;margin-top:22px">© <span id="year"></span> <span id="footName">FORMA3D</span> · <a href="#admin" class="studio" data-act="login">Studio login</a></p>
 </div></footer>
 
@@ -322,8 +325,8 @@ let ZAPI=false;
 function render(){
  document.title=`${S.name} — 3D-printed objects with personality`;$('year').textContent=new Date().getFullYear();$('footName').textContent=S.name;
  if(S.tagline)$('tagline').textContent=S.tagline;
- const wa=waLink(S.whatsapp,'Hi! I have a question about your 3D prints.');$('footWa').classList.toggle('hide',!wa);if(wa)$('footWa').href=wa;
- $('footMail').classList.toggle('hide',!S.email);if(S.email)$('footMail').href='mailto:'+S.email;
+ const wa=waLink(S.whatsapp,'Hi! I have a question about your 3D prints.');$('footWa').classList.toggle('hide',!wa);if(wa){$('footWa').href=wa;$('footWaN').textContent=S.whatsapp}
+ $('footMail').classList.toggle('hide',!S.email);if(S.email){$('footMail').href='mailto:'+S.email;$('footMailN').textContent=S.email}$('contactBtn').classList.toggle('hide',!wa&&!S.email);
  const used=new Set(products.filter(p=>!p.quote_for).map(p=>p.category).filter(Boolean)),corder=catList(),cats=['All',...corder.filter(c=>used.has(c))];if(!cats.includes(filter))filter='All';
  $('filters').innerHTML=cats.length>2?cats.map(c=>`<button class="chip ${c===filter?'on':''}" data-act="filter" data-v="${esc(c)}">${esc(c)}</button>`).join(''):'';
  const ci=c=>{const i=corder.indexOf(c);return i<0?999:i};const list=products.filter(p=>!p.quote_for&&(filter==='All'||p.category===filter)).sort((a,b)=>ci(a.category)-ci(b.category)||(a.sort??0)-(b.sort??0));const out=p=>p.sold_out||(p.stock!=null&&p.stock<=0);
@@ -565,6 +568,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   case 'mainImg':{keepEditor();const a=curImgs().slice();const [x]=a.splice(+el.dataset.i,1);a.unshift(x);editImgs=a;renderAdmin();break}
   case 'removePhoto':keepEditor();editPhoto='';renderAdmin();break;
   case 'delProduct':if(confirm('Delete this product?')){await sb.from('products').delete().eq('id',id);editing=null;toast('Deleted');await refresh()}break;
+  case 'contact':{const h=$('contactBox').classList.toggle('hide');el.setAttribute('aria-expanded',String(!h));if(!h)$('contactBox').scrollIntoView({block:'nearest',behavior:'smooth'});break}
   case 'odToggle':{const p=byId(id),on=!(isOD(p)&&!p.sold_out);el.disabled=true;try{const back=isOD(p)?S.onDemand[id]:p.stock;const {error}=await sb.from('products').update({sold_out:false,stock:on?null:back??null}).eq('id',id);if(error)throw error;await setOD(id,on,back);toast(on?'On demand: customers can always order it ✔':'On demand is off')}catch(err){logErr('on demand',err);toast('Could not save')}await refresh();break}
   case 'soldToggle':{const p=byId(id);await sb.from('products').update({sold_out:!p.sold_out}).eq('id',id);await refresh();break}
   case 'newCat':{const n=(prompt('New category name')||'').trim().slice(0,24);if(!n)break;if(catList().includes(n))return toast('That category already exists');await saveSettings({cats:[...catList(),n]});break}
