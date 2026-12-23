@@ -377,7 +377,7 @@ function dayLabel(v){const [y,m,d]=String(v).split('-').map(Number);return new D
 function pickupDays(){const out=[],d=new Date();for(let i=1;i<=7;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);const w=x.getDay();if(w!==0&&w!==5&&w!==6)out.push(ymd(x))}return out}
 // Pickup days are agreed by message. The database still wants a day, so pickupDays()[0] is saved as a placeholder; only orders from before this date show one
 const hasDay=o=>!!o.pickup_day&&o.meet_spot!==ARR&&new Date(o.created_at)<new Date('2026-12-23T09:25:00Z');
-const FILAMENTS=[['Pastel Pink','#E8B4C1'],['Sky Blue','#69ADDC'],['Cobalt Blue','#1B5DB3'],['Scarlet Red','#E94933'],['Olive Green','#4A5137'],['White','#F5F6F2'],['Black','#1E1E1E']];
+const FILAMENTS=[['Pastel Pink','#E8B4C1'],['Sky Blue','#69ADDC'],['Cobalt Blue','#1B5DB3'],['Scarlet Red','#E94933'],['Lime Green','#4CA61F'],['Olive Green','#4A5137'],['White','#F5F6F2'],['Black','#1E1E1E']];
 function hexOf(n){const f=FILAMENTS.find(x=>x[0].toLowerCase()===String(n||'').trim().toLowerCase());return f?f[1]:''}
 $('c_cols').innerHTML=[...FILAMENTS,['Multicolor','conic-gradient(#E8B4C1,#69ADDC,#1B5DB3,#E94933,#4A5137,#1E1E1E,#E8B4C1)'],['None of the above','linear-gradient(to top right,#fff calc(50% - 1.5px),#b3261e calc(50% - 1.5px) calc(50% + 1.5px),#fff calc(50% + 1.5px))']].map(([n,h])=>`<label class="sw"><input type="radio" name="color" value="${n}"><i style="background:${h}" aria-hidden="true"></i>${n}</label>`).join('');
 const ODTXT='<b>Made on demand:</b> can take up to a business week.';
