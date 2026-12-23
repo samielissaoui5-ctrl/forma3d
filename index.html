@@ -382,7 +382,7 @@ function pickupDays(){const out=[],d=new Date();for(let i=1;i<=7;i++){const x=ne
 const hasDay=o=>!!o.pickup_day&&o.meet_spot!==ARR&&new Date(o.created_at)<new Date('2026-12-23T09:25:00Z');
 const FILAMENTS=[['Pastel Pink','#E8B4C1'],['Sky Blue','#69ADDC'],['Cobalt Blue','#1B5DB3'],['Scarlet Red','#E94933'],['Olive Green','#4A5137'],['White','#F5F6F2'],['Black','#1E1E1E']];
 function hexOf(n){const f=FILAMENTS.find(x=>x[0].toLowerCase()===String(n||'').trim().toLowerCase());return f?f[1]:''}
-$('c_cols').innerHTML=[...FILAMENTS,['Not sure','']].map(([n,h])=>`<label class="sw"><input type="radio" name="color" value="${n}" ${h?'':'checked'}><i style="background:${h||'conic-gradient(#E8B4C1,#69ADDC,#1B5DB3,#E94933,#4A5137,#1E1E1E,#E8B4C1)'}" aria-hidden="true"></i>${n}</label>`).join('');
+$('c_cols').innerHTML=[...FILAMENTS,['Multicolor','conic-gradient(#E8B4C1,#69ADDC,#1B5DB3,#E94933,#4A5137,#1E1E1E,#E8B4C1)'],['None of the above','linear-gradient(to top right,#fff calc(50% - 1.5px),#b3261e calc(50% - 1.5px) calc(50% + 1.5px),#fff calc(50% + 1.5px))']].map(([n,h])=>`<label class="sw"><input type="radio" name="color" value="${n}"><i style="background:${h}" aria-hidden="true"></i>${n}</label>`).join('');
 const ODTXT='<b>Made on demand:</b> can take up to a business week.';
 const DROPS={villa:['Ring the bell and hand it to me','Leave it at the door','Call me when you arrive'],apartment:['Leave it at reception / security','Call me and I will come down to reception']};
 function fillDrop(){const f=$('orderForm');if(!f||!f.home)return;const h=f.home.value==='apartment'?'apartment':'villa';const el=$('o_drop');if(el.dataset.h!==h){el.innerHTML=DROPS[h].map(x=>`<option>${x}</option>`).join('');el.dataset.h=h}$('aptNote').classList.toggle('hide',h!=='apartment')}
@@ -430,7 +430,7 @@ $('starPick').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('reviewForm').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
  const {error}=await sb.from('reviews').insert({name:f.name.trim(),rating:+f.rating,message:f.message.trim()});
  if(error){logErr('review',error);return toast('Could not send your review. Please try again.')}e.target.reset();setStars(5);toast('Thank you! Your review will appear once approved 💜')});
-$('contactForm').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const col=f.color;delete f.color;if(col&&col!=='Not sure')f.message='Colour: '+col+'\n'+f.message;
+$('contactForm').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const col=f.color;delete f.color;if(col)f.message='Colour: '+col+'\n'+f.message;
  const files=[...($('c_photos').files||[])].slice(0,3);if(($('c_photos').files||[]).length>3)toast('Only the first 3 photos will be sent');
  const btn=$('c_send');btn.disabled=true;btn.textContent=files.length?'Uploading photos…':'Sending…';
  try{const photos=[];for(const [i,file] of files.entries()){const blob=await (await fetch(await readPhoto(file,1600))).blob();const path=`req/${Date.now()}-${i}.jpg`;const up=await sb.storage.from('requests').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;photos.push(path)}
