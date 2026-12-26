@@ -80,6 +80,7 @@ textarea.input{min-height:96px;resize:vertical}
 .dhead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
 .dbody{flex:1;overflow:auto;padding:4px 18px 24px}
 .x{border:0;background:#f3f1f9;border-radius:10px;width:40px;height:40px;font-size:18px}
+#exKey{cursor:pointer;outline:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#exKey .cap{transition:transform .07s ease-out}#exKey.down .cap{transform:translateY(6px)}#exKey:focus-visible .cap rect:first-child{stroke:var(--violet);stroke-width:3}
 .line{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .thumb{flex:none;width:58px;height:58px;border-radius:12px;background:#eeeaff;display:grid;place-items:center;font-size:28px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;margin-top:4px}
@@ -198,7 +199,7 @@ ol.how{padding-left:20px;margin:8px 0;font-size:14px;line-height:1.8}
   <p id="c_free" style="display:none;background:#eafaf2;color:#145c3c;font-weight:700;font-size:14px;border-radius:12px;padding:10px 14px;margin:0 0 14px"></p>
   <div class="exbox">
    <div class="exhead"><span class="extag">Example</span><b>Clicker with your name engraved</b></div>
-   <svg id="exArt" viewBox="0 0 360 190" role="img" aria-label="Drawing of a clicker keychain with a name engraved on it" style="--ex:#1B5DB3">
+   <svg id="exArt" viewBox="0 0 360 190" role="group" aria-label="Drawing of a clicker keychain with a name engraved on it" style="--ex:#1B5DB3">
     <defs><linearGradient id="exTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs>
     <ellipse cx="196" cy="166" rx="146" ry="11" fill="#1c203f" opacity=".13"/>
     <g transform="rotate(-4 180 95)">
@@ -207,11 +208,11 @@ ol.how{padding-left:20px;margin:8px 0;font-size:14px;line-height:1.8}
      <rect x="50" y="42" width="292" height="98" rx="26" style="fill:var(--ex)"/><rect x="50" y="42" width="292" height="98" rx="26" fill="url(#exTop)"/><rect x="51.5" y="43.5" width="289" height="95" rx="24.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
      <circle cx="67" cy="91" r="7" fill="#000" opacity=".38"/>
      <rect x="252" y="55" width="74" height="74" rx="17" fill="#000" opacity=".32"/>
-     <rect x="256" y="58" width="66" height="66" rx="14" fill="#c9cbd6"/><rect x="256" y="52" width="66" height="66" rx="14" fill="#F5F6F2"/><rect x="263" y="57" width="52" height="50" rx="11" fill="#fff"/>
-     <path d="M289 97c-11-8-15-13-15-19a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 6-4 11-15 19z" fill="#E94933"/>
+     <g id="exKey" role="button" tabindex="0" aria-label="Press the clicker"><rect x="252" y="50" width="74" height="79" fill="transparent"/><rect x="256" y="58" width="66" height="66" rx="14" fill="#c9cbd6"/><g class="cap"><rect x="256" y="52" width="66" height="66" rx="14" fill="#F5F6F2"/><rect x="263" y="57" width="52" height="50" rx="11" fill="#fff"/></g></g>
      <g font-family="Outfit,sans-serif" font-weight="800" font-size="46" text-anchor="middle"><text class="exn" x="163" y="109" fill="#fff" fill-opacity=".4">SARA</text><text class="exn" x="163" y="107" fill="#0b0e22" fill-opacity=".72">SARA</text></g>
     </g>
    </svg>
+   <div id="exTap" style="text-align:center;font-size:14px;font-weight:700;color:var(--violet);margin:0 0 10px">👆 Press the white key</div>
    <div class="field" style="margin:0 0 10px"><label for="exName">Try your name</label><input class="input" id="exName" maxlength="10" placeholder="SARA" autocomplete="off"></div>
    <button type="button" class="btn soft block" data-act="useExample">Ask for one like this →</button>
    <small class="muted" style="display:block;margin-top:8px">This is a drawing, so the real print will look a bit different. Pick a colour in the form to see it here.</small>
@@ -404,6 +405,13 @@ function hexOf(n){const f=FILAMENTS.find(x=>x[0].toLowerCase()===String(n||'').t
 $('c_cols').innerHTML=[...FILAMENTS,['Multicolor','conic-gradient(#E8B4C1,#69ADDC,#1B5DB3,#E94933,#4A5137,#1E1E1E,#E8B4C1)'],['None of the above','linear-gradient(to top right,#fff calc(50% - 1.5px),#b3261e calc(50% - 1.5px) calc(50% + 1.5px),#fff calc(50% + 1.5px))']].map(([n,h])=>`<label class="sw"><input type="radio" name="color" value="${n}"><i style="background:${h}" aria-hidden="true"></i>${n}</label>`).join('');
 const ODTXT='<b>Made on demand:</b> can take up to a business week.';
 function exDraw(){const n=$('exName').value.trim().toUpperCase()||'SARA';document.querySelectorAll('#exArt .exn').forEach(t=>{t.textContent=n;t.setAttribute('font-size',46);const w=t.getComputedTextLength();if(w>150)t.setAttribute('font-size',(46*150/w).toFixed(1))});const c=document.querySelector('input[name=color]:checked');$('exArt').style.setProperty('--ex',(c&&hexOf(c.value))||'#1B5DB3')}
+// The example key really clicks: it moves down, makes a short tick on press and a softer one on release, and counts
+let clickCtx=null,clicks=0;
+function tick(f,v){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;clickCtx=clickCtx||new C();if(clickCtx.state==='suspended')clickCtx.resume();const n=Math.floor(clickCtx.sampleRate*.03),b=clickCtx.createBuffer(1,n,clickCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(n*.13));const s=clickCtx.createBufferSource(),q=clickCtx.createBiquadFilter(),g=clickCtx.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=1.1;g.gain.value=v;s.connect(q).connect(g).connect(clickCtx.destination);s.start()}catch{}}
+function keyDown(){const k=$('exKey');if(k.classList.contains('down'))return;k.classList.add('down');tick(2600,.9);try{navigator.vibrate&&navigator.vibrate(8)}catch{}clicks++;$('exTap').textContent=`${clicks} click${clicks===1?'':'s'}`}
+function keyUp(){const k=$('exKey');if(!k.classList.contains('down'))return;k.classList.remove('down');tick(1700,.5)}
+$('exKey').addEventListener('pointerdown',e=>{if(e.button)return;keyDown()});['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,keyUp));
+$('exKey').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)keyDown()}});$('exKey').addEventListener('keyup',keyUp);$('exKey').addEventListener('blur',keyUp);
 $('exName').addEventListener('input',exDraw);$('c_cols').addEventListener('change',exDraw);
 const DROPS={villa:['Ring the bell and hand it to me','Leave it at the door','Call me when you arrive'],apartment:['Leave it at reception / security','Call me and I will come down to reception']};
 function fillDrop(){const f=$('orderForm');if(!f||!f.home)return;const h=f.home.value==='apartment'?'apartment':'villa';const el=$('o_drop');if(el.dataset.h!==h){el.innerHTML=DROPS[h].map(x=>`<option>${x}</option>`).join('');el.dataset.h=h}$('aptNote').classList.toggle('hide',h!=='apartment')}
