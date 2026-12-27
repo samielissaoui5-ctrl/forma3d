@@ -352,7 +352,7 @@ let births={};try{births=JSON.parse(localStorage.getItem('f3d_births'))||{}}catc
 // isBirth: any product with a fill-in form in the cart (S.birth = birth plaques, S.tap = QR + NFC stands)
 function isTap(p){return !!(p&&(S.tap||[]).includes(p.id))}
 function isBirth(p){return !!(p&&((S.birth||[]).includes(p.id)||isTap(p)))}
-const TF=[['name','Name','text','e.g. Sami Cafe',22],['at','Username','text','e.g. @samicafe',31],['qr','QR link','text','e.g. instagram.com/samicafe',150],['nfc','NFC link','text','Empty = same as QR',150]];
+const TF=[['name','Name','text','Your name or business',22],['at','Username','text','@yourname',31],['qr','QR link','text','instagram.com/yourname',150],['nfc','NFC link','text','Empty = same as QR',150]];
 function fieldsOf(k){return isTap(byId(String(k).split('|')[0]))?TF:BF}
 const BF=[['name','Name','text','e.g. Layla',20],['date','Date','date','',10],['time','Time','time','',5],['weight','Weight','text','e.g. 3.45 kg or 7 lbs 14 oz',16]];
 function birthVal(b,f){const v=String((b||{})[f]||'').replace(/·/g,' ').replace(/\s+/g,' ').trim();if(f==='at'){const u=v.replace(/\s/g,'').replace(/^@+/,'');return u?'@'+u:''}if(f==='nfc'&&!v)return 'same as QR';return f==='date'&&v?v.split('-').reverse().join('/'):v}
